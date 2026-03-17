@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Star Grand Hotel Reservation</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#74ebd5,#ACB6E5,#f6d365,#fda085);
+  background-size:400% 400%;
+  animation: gradientMove 10s ease infinite;
+  margin:0;
+  padding:0;
+}
+
+/* Animated background */
+@keyframes gradientMove{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* Header */
+header{
+  background: linear-gradient(135deg,#ff7e5f,#feb47b);
+  color:white;
+  text-align:center;
+  padding:40px 20px;
+  box-shadow:0 8px 30px rgba(0,0,0,0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Floating stars animation */
+header::before, header::after{
+  content: "⭐ ⭐ ⭐";
+  position: absolute;
+  font-size: 24px;
+  color: gold;
+  opacity: 0.6;
+  animation: floatStars 6s infinite linear alternate;
+}
+
+header::before{
+  top: 10px;
+  left: 10px;
+}
+
+header::after{
+  bottom: 10px;
+  right: 10px;
+}
+
+@keyframes floatStars{
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(15deg); }
+  100% { transform: translateY(0px) rotate(-15deg); }
+}
+
+/* Title */
+header h1{
+  font-size:50px;
+  font-weight:bold;
+  background: linear-gradient(90deg,#ffd700,#ffffff,#ffd700);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing:4px;
+  text-shadow:0 5px 20px rgba(0,0,0,0.5);
+  margin:0;
+  animation: shineText 3s ease-in-out infinite alternate;
+}
+
+@keyframes shineText{
+  0% { background-position:0% 50%; }
+  50% { background-position:100% 50%; }
+  100% { background-position:0% 50%; }
+}
+
+/* Sections */
+.form-section, .records{
+  background:rgba(255,255,255,0.95);
+  padding:25px;
+  margin:25px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+.form-section:hover{
+  transform:translateY(-6px) scale(1.02);
+}
+
+/* Form */
+form{
+  display:flex;
+  flex-direction:column;
+}
+
+label{
+  margin-top:12px;
+  font-weight:bold;
+  color:#34495e;
+}
+
+input, select{
+  padding:10px;
+  margin-top:5px;
+  border-radius:8px;
+  border:1px solid #ccc;
+  transition:0.3s;
+}
+
+input:focus, select:focus{
+  border-color:#ff7e5f;
+  box-shadow:0 0 8px rgba(255,126,95,0.6);
+  outline:none;
+}
+
+/* Button */
+button{
+  margin-top:18px;
+  padding:12px;
+  background: linear-gradient(135deg,#36d1dc,#5b86e5);
+  color:white;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:16px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.3);
+  transition:0.3s;
+}
+
+button:hover{
+  transform:translateY(-3px);
+  background: linear-gradient(135deg,#ff6a00,#ee0979);
+}
+
+/* Table */
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:20px;
+  background:white;
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 6px 20px rgba(0,0,0,0.25);
+}
+
+th, td{
+  padding:12px;
+  text-align:center;
+}
+
+th{
+  background: linear-gradient(135deg,#11998e,#38ef7d);
+  color:white;
+}
+
+td{
+  border-bottom:1px solid #eee;
+}
+
+tr:hover{
+  background:#f0f8ff;
+}
+
+tr:nth-child(even){
+  background:#f9f9f9;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>Star Grand: Hotel</h1>
+</header>
+
+<section class="form-section">
+
+<h2>Book a Room</h2>
+
+<form id="bookingForm">
+
+<label>Guest Name</label>
+<input type="text" id="name" required>
+
+<label>Email</label>
+<input type="email" id="email" required>
+
+<label>Room Type</label>
+<select id="room">
+<option value="Single">Single</option>
+<option value="Double">Double</option>
+<option value="Suite">Suite</option>
+</select>
+
+<label>Check In Date</label>
+<input type="date" id="checkin" required>
+
+<label>Check Out Date</label>
+<input type="date" id="checkout" required>
+
+<button type="submit">Reserve Room</button>
+
+</form>
+
+</section>
+
+<section class="records">
+
+<h2>Reservation Records</h2>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Room</th>
+<th>Check In</th>
+<th>Check Out</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="reservationList"></tbody>
+
+</table>
+
+</section>
+
+<script>
+const form = document.getElementById("bookingForm");
+const reservationList = document.getElementById("reservationList");
+
+let reservations = [];
+
+// Room limits
+const roomLimits = {
+Single: 5,
+Double: 5,
+Suite: 5
+};
+
+form.addEventListener("submit", function(e){
+e.preventDefault();
+
+const name = document.getElementById("name").value;
+const email = document.getElementById("email").value;
+const room = document.getElementById("room").value;
+const checkin = document.getElementById("checkin").value;
+const checkout = document.getElementById("checkout").value;
+
+// count reserved rooms
+let roomCount = reservations.filter(r => r.room === room).length;
+
+if(roomCount >= roomLimits[room]){
+alert(room + " rooms are fully booked!");
+return;
+}
+
+const reservation = { name, email, room, checkin, checkout };
+
+reservations.push(reservation);
+
+displayReservations();
+form.reset();
+});
+
+function displayReservations(){
+reservationList.innerHTML = "";
+
+reservations.forEach(function(res, index){
+const row = document.createElement("tr");
+
+row.innerHTML = `
+<td>${res.name}</td>
+<td>${res.email}</td>
+<td>${res.room}</td>
+<td>${res.checkin}</td>
+<td>${res.checkout}</td>
+<td><button onclick="deleteReservation(${index})">Delete</button></td>
+`;
+
+reservationList.appendChild(row);
+});
+}
+
+function deleteReservation(index){
+reservations.splice(index, 1);
+displayReservations();
+}
+</script>
+
+</body>
+</html>
